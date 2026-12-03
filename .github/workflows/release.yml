@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package Antigravity plugin tarball
+        run: |
+          stage="darwin-bridge-${{ github.ref_name }}-${{ matrix.target }}"
+          mkdir -p "$stage/bin" "$stage/scripts" "$stage/assets" "$stage/skills/darwin-bridge" "$stage/rules"
+          cp plugin.json mcp_config.json README.md LICENSE CHANGELOG.md "$stage/"
+          cp assets/logo.svg "$stage/assets/"
+          cp scripts/run-mcp.sh "$stage/scripts/"
+          cp skills/darwin-bridge/SKILL.md "$stage/skills/darwin-bridge/"
+          cp rules/AGENTS.md "$stage/rules/"
+          cp "target/${{ matrix.target }}/release/darwin-bridge" "$stage/bin/"
+          chmod +x "$stage/bin/darwin-bridge" "$stage/scripts/run-mcp.sh"
+          tar -czf "${stage}.tar.gz" "$stage"
+          shasum -a 256 "${stage}.tar.gz" > "${stage}.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darwin-bridge-${{ matrix.target }}
+          path: |
+            darwin-bridge-*.tar.gz
+            darwin-bridge-*.tar.gz.sha256
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

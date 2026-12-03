@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "darwin-bridge",
+  "displayName": "Darwin Bridge",
+  "description": "Rust-powered Antigravity plugin for connecting to remote macOS (Darwin) hosts over multiplexed SSH with full exec, file, search, transfer, tunnel, and background job tools.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "hanlife02",
+    "url": "https://github.com/hanlife02"
+  },
+  "homepage": "https://github.com/hanlife02/darwin-bridge",
+  "repository": "https://github.com/hanlife02/darwin-bridge",
+  "license": "MIT",
+  "keywords": ["macos", "darwin", "ssh", "remote", "mcp", "rust"],
+  "suggestedPrompts": [
+    "List my configured SSH hosts and inspect the remote macOS host mini",
+    "Run a command and search code on my remote Mac mini over darwin-bridge",
+    "Open a local SSH port forward to a dev server running on my remote Mac"
+  ]
+}
